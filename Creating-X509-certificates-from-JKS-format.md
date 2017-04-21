@@ -2,7 +2,7 @@ Kafka supports encryption and authentication via SSL. The required setup is desc
 
 When using SSL to encrypt communication, there are actually two different cases: encrypting communication between brokers (server-to-server) and between the client (ruby-kafka) and brokers (client-to-server).
 
-First, we are going to take care of the latter. We need to generate certificates in both JKS and X509 format, so that both the Kafka process and ruby-kafka can use them.
+First, we are going to take care of the client-to-server communication. We need to generate certificates in JKS and X509 format, so that both the Kafka process and `ruby-kafka` can use them.
 
 ```
 ## 1. Create certificate authority (CA)
@@ -20,19 +20,18 @@ keytool -noprompt -keystore kafka.client.truststore.jks -alias CARoot -import -f
 ## 6. Import CA into server truststore
 keytool -noprompt -keystore kafka.server.truststore.jks -alias CARoot -import -file ca-cert -storepass foobar
 ## 7. Create PEM files for Ruby client
-mkdir -p ssl
-### Extract signed client certificate
-keytool -noprompt -keystore kafka.client.keystore.jks -exportcert -alias localhost -rfc -storepass foobar -file ssl/client_cert.pem
-### Extract client key
+### 7.1 Extract signed client certificate
+keytool -noprompt -keystore kafka.client.keystore.jks -exportcert -alias localhost -rfc -storepass foobar -file client_cert.pem
+### 7.2 Extract client key
 keytool -noprompt -srckeystore kafka.client.keystore.jks -importkeystore -srcalias localhost -destkeystore cert_and_key.p12 -deststoretype PKCS12 -srcstorepass foobar -storepass foobar
-openssl pkcs12 -in cert_and_key.p12 -nocerts -nodes -passin pass:foobar -out ssl/client_cert_key.pem
-### Extract CA certificate
-keytool -noprompt -keystore kafka.client.keystore.jks -exportcert -alias CARoot -rfc -file ssl/ca_cert.pem -storepass foobar
+openssl pkcs12 -in cert_and_key.p12 -nocerts -nodes -passin pass:foobar -out client_cert_key.pem
+### 7. 3Extract CA certificate
+keytool -noprompt -keystore kafka.client.keystore.jks -exportcert -alias CARoot -rfc -file ca_cert.pem -storepass foobar
 ```
 
 Now, `kafka.client.keystore.jks`, `kafka.client.truststore.jks` and `kafka.server.truststore.jks` have to be stored on each broker, and referenced from `server.properties` and `client.properties` respectively. Note that the Java client setup is not really needed if you use `ruby-kafka` exclusively, but if you wanted to use the console consumer for quick testing it is required.
 
-The `ssl` folder contains the certificates in the format that `ruby-kafka` expects: `client_cert.pem`, `client_cert_key.pem` and `ca_cert.pem`. They can be used like this:
+We also have the certificates in the format that `ruby-kafka` expects: `client_cert.pem`, `client_cert_key.pem` and `ca_cert.pem`. They can be used like this:
 
 ```
 kafka = Kafka.new(
