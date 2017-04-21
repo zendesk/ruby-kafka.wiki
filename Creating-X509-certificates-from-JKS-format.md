@@ -25,7 +25,7 @@ keytool -noprompt -keystore kafka.client.keystore.jks -exportcert -alias localho
 ### 7.2 Extract client key
 keytool -noprompt -srckeystore kafka.client.keystore.jks -importkeystore -srcalias localhost -destkeystore cert_and_key.p12 -deststoretype PKCS12 -srcstorepass foobar -storepass foobar
 openssl pkcs12 -in cert_and_key.p12 -nocerts -nodes -passin pass:foobar -out client_cert_key.pem
-### 7. 3Extract CA certificate
+### 7.3 Extract CA certificate
 keytool -noprompt -keystore kafka.client.keystore.jks -exportcert -alias CARoot -rfc -file ca_cert.pem -storepass foobar
 ```
 
