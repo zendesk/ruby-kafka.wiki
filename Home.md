@@ -1,1 +1,2 @@
-Welcome to the ruby-kafka wiki!
+hi,
+<h1>gnux was here</h1>
